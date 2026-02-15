@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+config_file="$HOME/.config/winapp/apps.conf"
+
+usage() {
+  cat <<'EOF'
+Usage: winapp <app-name> [args...]
+
+Examples:
+  winapp excel
+  winapp solidworks
+  winapp obsidian
+
+List apps:
+  winapp --list
+EOF
+}
+
+if [[ "${1-}" == "--list" || "${1-}" == "-l" ]]; then
+  if [[ -f "$config_file" ]]; then
+    awk -F'|' 'NF>=2 && $1 !~ /^#/ { print $1 }' "$config_file"
+    exit 0
+  fi
+  echo "Config not found: $config_file" >&2
+  exit 1
+fi
+
+if [[ $# -lt 1 || "${1-}" == "-h" || "${1-}" == "--help" ]]; then
+  usage
+  exit 0
+fi
+
+app_name="$1"
+shift
+
+if [[ ! -f "$config_file" ]]; then
+  echo "Config not found: $config_file" >&2
+  exit 1
+fi
+
+exe_path=$(awk -F'|' -v name="$app_name" 'NF>=2 && $1==name { print $2; exit }' "$config_file")
+if [[ -z "$exe_path" ]]; then
+  echo "Unknown app: $app_name" >&2
+  echo "Use: winapp --list" >&2
+  exit 1
+fi
+
+cmd.exe /c start "" "$exe_path" "$@"
