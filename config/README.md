@@ -32,3 +32,4 @@ name|C:\Path\To\App.exe
 ## Notes
 - Use Windows paths in `apps.conf`.
 - If `winapp` is not found, ensure `~/bin` is in your PATH.
+- Make files in bin executable (chmod +x)
